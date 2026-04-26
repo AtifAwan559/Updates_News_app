@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.newsapp-mergeDebugResources-76:/values-h720dp-v13/values-h720dp-v13.xml",
+            "outputFile": "com.example.newsapp-mergeDebugResources-81:/values-h720dp-v13/values-h720dp-v13.xml",
             "map": [
                 {
                     "source": "C:\\Users\\aawan\\.gradle\\caches\\9.2.1\\transforms\\a8c32fa82ba2d5a89eb4870c6a75a83d\\workspace\\transformed\\appcompat-1.7.0\\res\\values-h720dp-v13\\values-h720dp-v13.xml",

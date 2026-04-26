@@ -20,6 +20,12 @@ abstract class AppModule {
         newsRepositoryImpl: NewsRepositoryImpl
     ): NewsRepository
 
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(
+        authRepositoryImpl: com.example.newsapp.data.repository.AuthRepositoryImpl
+    ): com.example.newsapp.domain.repository.AuthRepository
+
     companion object {
         @Provides
         @Singleton

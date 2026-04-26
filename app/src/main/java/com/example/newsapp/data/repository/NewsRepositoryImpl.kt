@@ -42,4 +42,22 @@ class NewsRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override suspend fun addArticle(article: Article) {
+        _articles.update { currentList ->
+            currentList + article.copy(id = (currentList.size + 1).toString())
+        }
+    }
+
+    override suspend fun updateArticle(article: Article) {
+        _articles.update { currentList ->
+            currentList.map { if (it.id == article.id) article else it }
+        }
+    }
+
+    override suspend fun deleteArticle(articleId: String) {
+        _articles.update { currentList ->
+            currentList.filter { it.id != articleId }
+        }
+    }
 }

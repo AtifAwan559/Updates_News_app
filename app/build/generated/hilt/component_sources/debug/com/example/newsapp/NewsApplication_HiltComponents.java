@@ -1,6 +1,7 @@
 package com.example.newsapp;
 
 import com.example.newsapp.di.AppModule;
+import com.example.newsapp.ui.auth.AuthViewModel_HiltModules;
 import com.example.newsapp.ui.bookmarks.BookmarkFragment_GeneratedInjector;
 import com.example.newsapp.ui.main.MainActivity_GeneratedInjector;
 import com.example.newsapp.ui.main.MainViewModel_HiltModules;
@@ -158,6 +159,7 @@ public final class NewsApplication_HiltComponents {
 
   @Subcomponent(
       modules = {
+          AuthViewModel_HiltModules.KeyModule.class,
           HiltWrapper_ActivityRetainedComponentManager_LifecycleModule.class,
           HiltWrapper_SavedStateHandleModule.class,
           MainViewModel_HiltModules.KeyModule.class,
@@ -199,6 +201,7 @@ public final class NewsApplication_HiltComponents {
 
   @Subcomponent(
       modules = {
+          AuthViewModel_HiltModules.BindsModule.class,
           HiltWrapper_HiltViewModelFactory_ViewModelModule.class,
           MainViewModel_HiltModules.BindsModule.class,
           NewsViewModel_HiltModules.BindsModule.class

@@ -7,6 +7,11 @@
     <color name="purple_500">#FF6200EE</color>
     <color name="white">#FFFFFFFF</color>
     <string name="app_name">NEWS AGGREGATOR</string>
+    <string name="article_author">Author</string>
+    <string name="article_category">Category</string>
+    <string name="article_content">Full Content</string>
+    <string name="article_summary">Summary</string>
+    <string name="article_title">Article Title</string>
     <string name="bookmark">Bookmark</string>
     <string name="cat_all">All</string>
     <string name="cat_business">Business</string>
@@ -16,8 +21,32 @@
     <string name="cat_science">Science</string>
     <string name="cat_sports">Sports</string>
     <string name="cat_tech">Tech</string>
+    <string name="delete_article">Delete Article</string>
+    <string name="edit_news">Edit News</string>
+    <string name="email_label">Email</string>
+    <string name="have_account">Already have an account? Sign In</string>
+    <string name="image_url">Image URL</string>
+    <string name="login_title">News Aggregator Login</string>
+    <string name="logout">Logout</string>
+    <string name="no_account">Don\'t have an account? Sign Up</string>
     <string name="no_results">No articles found.</string>
+    <string name="password_label">Password</string>
+    <string name="publish_news">Publish News</string>
+    <string name="register_admin">Register as Admin</string>
     <string name="search_hint">Search articles...</string>
+    <string name="sign_in">Sign In</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="title_article_detail">Article Detail</string>
+    <string name="title_bookmarks">Bookmarks</string>
+    <string name="title_categories">Categories</string>
+    <string name="title_home">Home</string>
+    <string name="title_login">Login</string>
+    <string name="title_register">Register</string>
+    <string name="title_search">Search</string>
+    <string name="title_write_news">Write News</string>
+    <string name="update_news">Update News</string>
+    <string name="username_label">Username</string>
+    <string name="write_news">Write News</string>
     <style name="Theme.NewsAggregator" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:statusBarColor">@color/aljazeera_red</item>
     </style>

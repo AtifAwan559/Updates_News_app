@@ -1,0 +1,2 @@
+-keep,allowobfuscation,allowshrinking class com.example.newsapp.ui.auth.AuthViewModel
+-keep,allowobfuscation,allowshrinking class com.example.newsapp.ui.auth.AuthViewModel

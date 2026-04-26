@@ -3,21 +3,19 @@ package com.example.newsapp.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.example.newsapp.R
+import com.example.newsapp.domain.model.Article
 import com.example.newsapp.ui.components.*
 import com.example.newsapp.ui.main.MainViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -28,102 +26,90 @@ fun HomeScreen(
     val worldNews by viewModel.worldNews.collectAsState()
     val technology by viewModel.technology.collectAsState()
     val opinion by viewModel.opinion.collectAsState()
+    
+    val isAdmin = viewModel.sessionManager.isAdmin()
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { 
-                    Text(
-                        stringResource(id = R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    ) 
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 24.dp)
+    ) {
+        // HERO SECTION
+        item {
+            if (headlines.isNotEmpty()) {
+                HeroArticleCard(
+                    article = headlines.first(),
+                    onClick = { navController.navigate("detail/${headlines.first().id}") }
                 )
-            )
+            }
         }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(bottom = 24.dp)
-        ) {
-            // HERO SECTION
+
+        // TRENDING
+        if (trending.isNotEmpty()) {
             item {
-                if (headlines.isNotEmpty()) {
-                    HeroArticleCard(
-                        article = headlines.first(),
-                        onClick = { navController.navigate("detail/${headlines.first().id}") }
-                    )
-                }
+                SectionHeader(title = "Trending")
+                HorizontalArticleList(
+                    articles = trending,
+                    onArticleClick = { navController.navigate("detail/${it.id}") }
+                )
             }
+        }
 
-            // TRENDING
-            if (trending.isNotEmpty()) {
-                item {
-                    SectionHeader(title = "Trending")
-                    HorizontalArticleList(
-                        articles = trending,
-                        onArticleClick = { navController.navigate("detail/${it.id}") }
-                    )
-                }
+        // WORLD NEWS
+        if (worldNews.isNotEmpty()) {
+            item {
+                SectionHeader(title = "World News")
             }
-
-            // WORLD NEWS
-            if (worldNews.isNotEmpty()) {
-                item {
-                    SectionHeader(title = "World News")
-                }
-                items(worldNews.take(5)) { article ->
-                    FeaturedArticleCard(
-                        article = article,
-                        onClick = { navController.navigate("detail/${article.id}") }
-                    )
-                }
+            items(worldNews.take(5)) { article ->
+                FeaturedArticleCard(
+                    article = article,
+                    onClick = { navController.navigate("detail/${article.id}") },
+                    onDelete = if (isAdmin) { { viewModel.deleteArticle(article.id) } } else null
+                )
             }
+        }
 
-            // OPINION & EDITORIAL
-            if (opinion.isNotEmpty()) {
-                item {
-                    SectionHeader(title = "Opinion & Editorial")
-                    OpinionArticleList(
-                        articles = opinion,
-                        onArticleClick = { navController.navigate("detail/${it.id}") }
-                    )
-                }
+        // OPINION & EDITORIAL
+        if (opinion.isNotEmpty()) {
+            item {
+                SectionHeader(title = "Opinion & Editorial")
+                OpinionArticleList(
+                    articles = opinion,
+                    onArticleClick = { navController.navigate("detail/${it.id}") }
+                )
             }
+        }
 
-            // TECHNOLOGY
-            if (technology.isNotEmpty()) {
-                item {
-                    SectionHeader(title = "Technology")
-                }
-                items(technology.chunked(2)) { row ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        row.forEach { article ->
-                            Box(modifier = Modifier.weight(1f)) {
-                                GridArticleCard(
-                                    article = article,
-                                    onClick = { navController.navigate("detail/${article.id}") }
-                                )
+        // TECHNOLOGY
+        if (technology.isNotEmpty()) {
+            item {
+                SectionHeader(title = "Technology")
+            }
+            items(technology.chunked(2)) { row ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    row.forEach { article ->
+                        Box(modifier = Modifier.weight(1f)) {
+                            GridArticleCard(
+                                article = article,
+                                onClick = { navController.navigate("detail/${article.id}") }
+                            )
+                            if (isAdmin) {
+                                IconButton(
+                                    onClick = { viewModel.deleteArticle(article.id) },
+                                    modifier = Modifier.align(Alignment.TopEnd)
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                }
                             }
                         }
-                        if (row.size == 1) Spacer(modifier = Modifier.weight(1f))
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
+                    if (row.size == 1) Spacer(modifier = Modifier.weight(1f))
                 }
+                Spacer(modifier = Modifier.height(12.dp))
             }
         }
     }

@@ -6,8 +6,14 @@ import android.view.View;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
+import com.example.newsapp.data.repository.AuthRepositoryImpl;
 import com.example.newsapp.data.repository.NewsRepositoryImpl;
 import com.example.newsapp.data.source.NewsDataSource;
+import com.example.newsapp.di.AppModule_Companion_ProvideGsonFactory;
+import com.example.newsapp.ui.auth.AuthViewModel;
+import com.example.newsapp.ui.auth.AuthViewModel_HiltModules;
+import com.example.newsapp.ui.auth.AuthViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
+import com.example.newsapp.ui.auth.AuthViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
 import com.example.newsapp.ui.bookmarks.BookmarkFragment;
 import com.example.newsapp.ui.main.MainActivity;
 import com.example.newsapp.ui.main.MainViewModel;
@@ -20,6 +26,8 @@ import com.example.newsapp.ui.news.NewsViewModel;
 import com.example.newsapp.ui.news.NewsViewModel_HiltModules;
 import com.example.newsapp.ui.news.NewsViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
 import com.example.newsapp.ui.news.NewsViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
+import com.example.newsapp.utils.SessionManager;
+import com.google.gson.Gson;
 import dagger.hilt.android.ActivityRetainedLifecycle;
 import dagger.hilt.android.ViewModelLifecycle;
 import dagger.hilt.android.internal.builders.ActivityComponentBuilder;
@@ -392,7 +400,7 @@ public final class DaggerNewsApplication_HiltComponents_SingletonC {
 
     @Override
     public Map<Class<?>, Boolean> getViewModelKeys() {
-      return LazyClassKeyMap.<Boolean>of(MapBuilder.<String, Boolean>newMapBuilder(2).put(MainViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, MainViewModel_HiltModules.KeyModule.provide()).put(NewsViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, NewsViewModel_HiltModules.KeyModule.provide()).build());
+      return LazyClassKeyMap.<Boolean>of(MapBuilder.<String, Boolean>newMapBuilder(3).put(AuthViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, AuthViewModel_HiltModules.KeyModule.provide()).put(MainViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, MainViewModel_HiltModules.KeyModule.provide()).put(NewsViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, NewsViewModel_HiltModules.KeyModule.provide()).build());
     }
 
     @Override
@@ -418,6 +426,8 @@ public final class DaggerNewsApplication_HiltComponents_SingletonC {
 
     private final ViewModelCImpl viewModelCImpl = this;
 
+    private Provider<AuthViewModel> authViewModelProvider;
+
     private Provider<MainViewModel> mainViewModelProvider;
 
     private Provider<NewsViewModel> newsViewModelProvider;
@@ -435,13 +445,14 @@ public final class DaggerNewsApplication_HiltComponents_SingletonC {
     @SuppressWarnings("unchecked")
     private void initialize(final SavedStateHandle savedStateHandleParam,
         final ViewModelLifecycle viewModelLifecycleParam) {
-      this.mainViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 0);
-      this.newsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 1);
+      this.authViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 0);
+      this.mainViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 1);
+      this.newsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 2);
     }
 
     @Override
     public Map<Class<?>, javax.inject.Provider<ViewModel>> getHiltViewModelMap() {
-      return LazyClassKeyMap.<javax.inject.Provider<ViewModel>>of(MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(2).put(MainViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) mainViewModelProvider)).put(NewsViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) newsViewModelProvider)).build());
+      return LazyClassKeyMap.<javax.inject.Provider<ViewModel>>of(MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(3).put(AuthViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) authViewModelProvider)).put(MainViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) mainViewModelProvider)).put(NewsViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) newsViewModelProvider)).build());
     }
 
     @Override
@@ -470,11 +481,14 @@ public final class DaggerNewsApplication_HiltComponents_SingletonC {
       @Override
       public T get() {
         switch (id) {
-          case 0: // com.example.newsapp.ui.main.MainViewModel 
-          return (T) new MainViewModel(singletonCImpl.newsRepositoryImplProvider.get());
+          case 0: // com.example.newsapp.ui.auth.AuthViewModel 
+          return (T) new AuthViewModel(singletonCImpl.authRepositoryImplProvider.get(), singletonCImpl.sessionManagerProvider.get());
 
-          case 1: // com.example.newsapp.ui.news.NewsViewModel 
-          return (T) new NewsViewModel(singletonCImpl.newsRepositoryImplProvider.get());
+          case 1: // com.example.newsapp.ui.main.MainViewModel 
+          return (T) new MainViewModel(singletonCImpl.newsRepositoryImplProvider.get(), singletonCImpl.sessionManagerProvider.get());
+
+          case 2: // com.example.newsapp.ui.news.NewsViewModel 
+          return (T) new NewsViewModel(singletonCImpl.newsRepositoryImplProvider.get(), singletonCImpl.sessionManagerProvider.get());
 
           default: throw new AssertionError(id);
         }
@@ -556,6 +570,12 @@ public final class DaggerNewsApplication_HiltComponents_SingletonC {
 
     private final SingletonCImpl singletonCImpl = this;
 
+    private Provider<Gson> provideGsonProvider;
+
+    private Provider<SessionManager> sessionManagerProvider;
+
+    private Provider<AuthRepositoryImpl> authRepositoryImplProvider;
+
     private Provider<NewsDataSource> newsDataSourceProvider;
 
     private Provider<NewsRepositoryImpl> newsRepositoryImplProvider;
@@ -568,8 +588,11 @@ public final class DaggerNewsApplication_HiltComponents_SingletonC {
 
     @SuppressWarnings("unchecked")
     private void initialize(final ApplicationContextModule applicationContextModuleParam) {
-      this.newsDataSourceProvider = DoubleCheck.provider(new SwitchingProvider<NewsDataSource>(singletonCImpl, 1));
-      this.newsRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<NewsRepositoryImpl>(singletonCImpl, 0));
+      this.provideGsonProvider = DoubleCheck.provider(new SwitchingProvider<Gson>(singletonCImpl, 2));
+      this.sessionManagerProvider = DoubleCheck.provider(new SwitchingProvider<SessionManager>(singletonCImpl, 1));
+      this.authRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<AuthRepositoryImpl>(singletonCImpl, 0));
+      this.newsDataSourceProvider = DoubleCheck.provider(new SwitchingProvider<NewsDataSource>(singletonCImpl, 4));
+      this.newsRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<NewsRepositoryImpl>(singletonCImpl, 3));
     }
 
     @Override
@@ -605,10 +628,19 @@ public final class DaggerNewsApplication_HiltComponents_SingletonC {
       @Override
       public T get() {
         switch (id) {
-          case 0: // com.example.newsapp.data.repository.NewsRepositoryImpl 
+          case 0: // com.example.newsapp.data.repository.AuthRepositoryImpl 
+          return (T) new AuthRepositoryImpl(singletonCImpl.sessionManagerProvider.get());
+
+          case 1: // com.example.newsapp.utils.SessionManager 
+          return (T) new SessionManager(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.provideGsonProvider.get());
+
+          case 2: // com.google.gson.Gson 
+          return (T) AppModule_Companion_ProvideGsonFactory.provideGson();
+
+          case 3: // com.example.newsapp.data.repository.NewsRepositoryImpl 
           return (T) new NewsRepositoryImpl(singletonCImpl.newsDataSourceProvider.get());
 
-          case 1: // com.example.newsapp.data.source.NewsDataSource 
+          case 4: // com.example.newsapp.data.source.NewsDataSource 
           return (T) new NewsDataSource(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           default: throw new AssertionError(id);

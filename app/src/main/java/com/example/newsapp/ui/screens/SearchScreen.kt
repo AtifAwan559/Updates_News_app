@@ -33,7 +33,7 @@ fun SearchScreen(
             placeholder = { Text("Search Al Jazeera") },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true,
-            colors = TextFieldDefaults.outlinedTextFieldColors(
+            colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
                 cursorColor = MaterialTheme.colorScheme.primary
             )
@@ -44,7 +44,10 @@ fun SearchScreen(
                 VerticalArticleItem(
                     article = article,
                     onClick = { navController.navigate("detail/${article.id}") },
-                    onBookmarkToggle = { viewModel.toggleBookmark(article.id) }
+                    onBookmarkToggle = { viewModel.toggleBookmark(article.id) },
+                    onDelete = if (viewModel.sessionManager.isAdmin()) {
+                        { viewModel.deleteArticle(article.id) }
+                    } else null
                 )
             }
         }

@@ -13,7 +13,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NewsViewModel @Inject constructor(
-    private val repository: NewsRepository
+    private val repository: NewsRepository,
+    val sessionManager: com.example.newsapp.utils.SessionManager
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -51,6 +52,30 @@ class NewsViewModel @Inject constructor(
     fun toggleBookmark(article: Article) {
         viewModelScope.launch {
             repository.toggleBookmark(article.id)
+        }
+    }
+
+    fun addArticle(article: Article) {
+        if (sessionManager.isAdmin()) {
+            viewModelScope.launch {
+                repository.addArticle(article)
+            }
+        }
+    }
+
+    fun updateArticle(article: Article) {
+        if (sessionManager.isAdmin()) {
+            viewModelScope.launch {
+                repository.updateArticle(article)
+            }
+        }
+    }
+
+    fun deleteArticle(articleId: String) {
+        if (sessionManager.isAdmin()) {
+            viewModelScope.launch {
+                repository.deleteArticle(articleId)
+            }
         }
     }
 }

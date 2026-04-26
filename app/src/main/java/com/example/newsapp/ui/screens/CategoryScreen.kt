@@ -117,7 +117,10 @@ fun CategoryScreen(
                             },
                             onBookmarkToggle = {
                                 viewModel.toggleBookmark(article.id)
-                            }
+                            },
+                            onDelete = if (viewModel.sessionManager.isAdmin()) {
+                                { viewModel.deleteArticle(article.id) }
+                            } else null
                         )
 
                         HorizontalDivider(

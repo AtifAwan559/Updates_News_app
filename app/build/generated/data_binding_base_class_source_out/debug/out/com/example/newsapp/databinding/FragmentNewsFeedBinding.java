@@ -15,6 +15,7 @@ import androidx.viewbinding.ViewBindings;
 import com.example.newsapp.R;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import java.lang.NullPointerException;
@@ -47,6 +48,9 @@ public final class FragmentNewsFeedBinding implements ViewBinding {
   public final TextInputEditText etSearch;
 
   @NonNull
+  public final FloatingActionButton fabAddNews;
+
+  @NonNull
   public final HorizontalScrollView hsvCategories;
 
   @NonNull
@@ -61,9 +65,9 @@ public final class FragmentNewsFeedBinding implements ViewBinding {
   private FragmentNewsFeedBinding(@NonNull ConstraintLayout rootView,
       @NonNull ChipGroup cgCategories, @NonNull Chip chipAll, @NonNull Chip chipFinance,
       @NonNull Chip chipScience, @NonNull Chip chipSports, @NonNull Chip chipTech,
-      @NonNull TextInputEditText etSearch, @NonNull HorizontalScrollView hsvCategories,
-      @NonNull RecyclerView rvNews, @NonNull TextInputLayout tilSearch,
-      @NonNull TextView tvEmptyState) {
+      @NonNull TextInputEditText etSearch, @NonNull FloatingActionButton fabAddNews,
+      @NonNull HorizontalScrollView hsvCategories, @NonNull RecyclerView rvNews,
+      @NonNull TextInputLayout tilSearch, @NonNull TextView tvEmptyState) {
     this.rootView = rootView;
     this.cgCategories = cgCategories;
     this.chipAll = chipAll;
@@ -72,6 +76,7 @@ public final class FragmentNewsFeedBinding implements ViewBinding {
     this.chipSports = chipSports;
     this.chipTech = chipTech;
     this.etSearch = etSearch;
+    this.fabAddNews = fabAddNews;
     this.hsvCategories = hsvCategories;
     this.rvNews = rvNews;
     this.tilSearch = tilSearch;
@@ -147,6 +152,12 @@ public final class FragmentNewsFeedBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.fabAddNews;
+      FloatingActionButton fabAddNews = ViewBindings.findChildViewById(rootView, id);
+      if (fabAddNews == null) {
+        break missingId;
+      }
+
       id = R.id.hsvCategories;
       HorizontalScrollView hsvCategories = ViewBindings.findChildViewById(rootView, id);
       if (hsvCategories == null) {
@@ -172,8 +183,8 @@ public final class FragmentNewsFeedBinding implements ViewBinding {
       }
 
       return new FragmentNewsFeedBinding((ConstraintLayout) rootView, cgCategories, chipAll,
-          chipFinance, chipScience, chipSports, chipTech, etSearch, hsvCategories, rvNews,
-          tilSearch, tvEmptyState);
+          chipFinance, chipScience, chipSports, chipTech, etSearch, fabAddNews, hsvCategories,
+          rvNews, tilSearch, tvEmptyState);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

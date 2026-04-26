@@ -10,4 +10,7 @@ interface NewsRepository {
     fun searchArticles(query: String): Flow<List<Article>>
     fun getBookmarks(): Flow<List<Article>>
     suspend fun toggleBookmark(articleId: String)
+    suspend fun addArticle(article: Article)
+    suspend fun updateArticle(article: Article)
+    suspend fun deleteArticle(articleId: String)
 }

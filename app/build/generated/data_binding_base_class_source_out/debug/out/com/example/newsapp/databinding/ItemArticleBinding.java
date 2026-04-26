@@ -25,6 +25,9 @@ public final class ItemArticleBinding implements ViewBinding {
   public final ImageButton btnBookmark;
 
   @NonNull
+  public final ImageButton btnDelete;
+
+  @NonNull
   public final ImageView ivArticleImage;
 
   @NonNull
@@ -37,10 +40,11 @@ public final class ItemArticleBinding implements ViewBinding {
   public final TextView tvTitle;
 
   private ItemArticleBinding(@NonNull MaterialCardView rootView, @NonNull ImageButton btnBookmark,
-      @NonNull ImageView ivArticleImage, @NonNull TextView tvCategory,
-      @NonNull TextView tvDescription, @NonNull TextView tvTitle) {
+      @NonNull ImageButton btnDelete, @NonNull ImageView ivArticleImage,
+      @NonNull TextView tvCategory, @NonNull TextView tvDescription, @NonNull TextView tvTitle) {
     this.rootView = rootView;
     this.btnBookmark = btnBookmark;
+    this.btnDelete = btnDelete;
     this.ivArticleImage = ivArticleImage;
     this.tvCategory = tvCategory;
     this.tvDescription = tvDescription;
@@ -80,6 +84,12 @@ public final class ItemArticleBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.btnDelete;
+      ImageButton btnDelete = ViewBindings.findChildViewById(rootView, id);
+      if (btnDelete == null) {
+        break missingId;
+      }
+
       id = R.id.ivArticleImage;
       ImageView ivArticleImage = ViewBindings.findChildViewById(rootView, id);
       if (ivArticleImage == null) {
@@ -104,8 +114,8 @@ public final class ItemArticleBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ItemArticleBinding((MaterialCardView) rootView, btnBookmark, ivArticleImage,
-          tvCategory, tvDescription, tvTitle);
+      return new ItemArticleBinding((MaterialCardView) rootView, btnBookmark, btnDelete,
+          ivArticleImage, tvCategory, tvDescription, tvTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

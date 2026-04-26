@@ -1,6 +1,7 @@
 package com.example.newsapp.ui.main;
 
 import com.example.newsapp.domain.repository.NewsRepository;
+import com.example.newsapp.utils.SessionManager;
 import dagger.internal.DaggerGenerated;
 import dagger.internal.Factory;
 import dagger.internal.Provider;
@@ -28,25 +29,32 @@ import javax.annotation.processing.Generated;
 public final class MainViewModel_Factory implements Factory<MainViewModel> {
   private final Provider<NewsRepository> repositoryProvider;
 
-  public MainViewModel_Factory(Provider<NewsRepository> repositoryProvider) {
+  private final Provider<SessionManager> sessionManagerProvider;
+
+  public MainViewModel_Factory(Provider<NewsRepository> repositoryProvider,
+      Provider<SessionManager> sessionManagerProvider) {
     this.repositoryProvider = repositoryProvider;
+    this.sessionManagerProvider = sessionManagerProvider;
   }
 
   @Override
   public MainViewModel get() {
-    return newInstance(repositoryProvider.get());
+    return newInstance(repositoryProvider.get(), sessionManagerProvider.get());
   }
 
   public static MainViewModel_Factory create(
-      javax.inject.Provider<NewsRepository> repositoryProvider) {
-    return new MainViewModel_Factory(Providers.asDaggerProvider(repositoryProvider));
+      javax.inject.Provider<NewsRepository> repositoryProvider,
+      javax.inject.Provider<SessionManager> sessionManagerProvider) {
+    return new MainViewModel_Factory(Providers.asDaggerProvider(repositoryProvider), Providers.asDaggerProvider(sessionManagerProvider));
   }
 
-  public static MainViewModel_Factory create(Provider<NewsRepository> repositoryProvider) {
-    return new MainViewModel_Factory(repositoryProvider);
+  public static MainViewModel_Factory create(Provider<NewsRepository> repositoryProvider,
+      Provider<SessionManager> sessionManagerProvider) {
+    return new MainViewModel_Factory(repositoryProvider, sessionManagerProvider);
   }
 
-  public static MainViewModel newInstance(NewsRepository repository) {
-    return new MainViewModel(repository);
+  public static MainViewModel newInstance(NewsRepository repository,
+      SessionManager sessionManager) {
+    return new MainViewModel(repository, sessionManager);
   }
 }

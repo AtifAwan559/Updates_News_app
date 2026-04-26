@@ -10,14 +10,16 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.newsapp.domain.model.Article
 import com.example.newsapp.ui.main.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,87 +29,113 @@ fun ArticleDetailScreen(
     articleId: String?,
     viewModel: MainViewModel = hiltViewModel()
 ) {
-    val headlines by viewModel.headlines.collectAsState()
-    val worldNews by viewModel.worldNews.collectAsState()
-    val technology by viewModel.technology.collectAsState()
-    val opinion by viewModel.opinion.collectAsState()
-    val trending by viewModel.trending.collectAsState()
-
-    // Search in all flows for the article
-    val allArticles = headlines + worldNews + technology + opinion + trending
-    val article = allArticles.find { it.id == articleId }
+    val allArticles by viewModel.allArticles.collectAsStateWithLifecycle()
+    val article = remember(articleId, allArticles) {
+        allArticles.find { it.id == articleId }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {},
+                title = { Text("Article Detail") },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* Stub */ }) {
-                        Icon(Icons.Default.Share, contentDescription = null)
+                    IconButton(onClick = { /* Share logic */ }) {
+                        Icon(imageVector = Icons.Default.Share, contentDescription = "Share")
                     }
-                    IconButton(onClick = { article?.let { viewModel.toggleBookmark(it.id) } }) {
-                        Icon(
-                            imageVector = if (article?.isBookmarked == true) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = null,
-                            tint = if (article?.isBookmarked == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
+                    if (article != null) {
+                        IconButton(onClick = { viewModel.toggleBookmark(article.id) }) {
+                            Icon(
+                                imageVector = if (article.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                contentDescription = "Bookmark"
+                            )
+                        }
                     }
                 }
             )
         }
-    ) { padding ->
-        article?.let { item ->
+    ) { paddingValues ->
+        if (article == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Article not found")
+            }
+        } else {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
-                    .padding(padding)
             ) {
                 AsyncImage(
-                    model = item.imageUrl,
+                    model = article.imageUrl,
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(250.dp),
                     contentScale = ContentScale.Crop
                 )
-                
+
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = item.category.uppercase(),
+                        text = article.category,
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = item.title,
+                        text = article.title,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "By ${article.author}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = article.publishedAt,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HorizontalDivider()
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "By ${item.author} • ${item.publishedAt.substringBefore("T")}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = item.content,
+                        text = article.summary,
                         style = MaterialTheme.typography.bodyLarge,
-                        lineHeight = 28.sp
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = article.content,
+                        style = MaterialTheme.typography.bodyMedium,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.5
+                    )
+                    Spacer(modifier = Modifier.height(32.dp))
                 }
             }
-        } ?: run {
-             Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                 CircularProgressIndicator()
-             }
         }
     }
 }

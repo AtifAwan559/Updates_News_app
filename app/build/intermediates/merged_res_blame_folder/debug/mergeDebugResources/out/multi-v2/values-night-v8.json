@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.newsapp-mergeDebugResources-76:/values-night-v8/values-night-v8.xml",
+            "outputFile": "com.example.newsapp-mergeDebugResources-81:/values-night-v8/values-night-v8.xml",
             "map": [
                 {
                     "source": "C:\\Users\\aawan\\.gradle\\caches\\9.2.1\\transforms\\5d211e2f43635f278ad43e92dd18c371\\workspace\\transformed\\material-1.12.0\\res\\values-night-v8\\values-night-v8.xml",
